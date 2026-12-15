@@ -71,10 +71,10 @@ def load_env() -> dict[str, str]:
 
 def credentials(env: dict[str, str] | None = None) -> tuple[str, str]:
     env = env or load_env()
-    user = env.get("WRDS_USER", "").strip()
-    password = env.get("WRDS_PASS", "").strip()
+    user = (env.get("WRDS_USER") or env.get("WRDS_USERNAME") or "").strip()
+    password = (env.get("WRDS_PASS") or env.get("WRDS_PASSWORD") or "").strip()
     if not user or not password:
-        raise SystemExit("WRDS_USER / WRDS_PASS missing from .env")
+        raise SystemExit("WRDS_USER / WRDS_PASS (or WRDS_USERNAME / WRDS_PASSWORD) missing from .env")
     return user, password
 
 

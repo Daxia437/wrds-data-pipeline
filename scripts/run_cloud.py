@@ -375,7 +375,11 @@ def _pull(ssh, state: dict, max_mb: float, only: list[str] | None) -> None:
             print(f"  ! {err.get('name', '?')}: {err.get('error', '')[:120]}")
 
         wanted = [t for t in tables_meta if not only or t["name"] in only]
-        total = sum(sizes.get(f"{t['name']}.parquet", 0) for t in wanted)
+
+        def remote_name(table: dict) -> str:
+            return table.get("file") or f"{table['name']}.parquet"
+
+        total = sum(sizes.get(remote_name(t), 0) for t in wanted)
         limit = max_mb * 1024 * 1024
 
         if total > limit and not only:
@@ -386,7 +390,7 @@ def _pull(ssh, state: dict, max_mb: float, only: list[str] | None) -> None:
             )
         else:
             for table in wanted:
-                filename = f"{table['name']}.parquet"
+                filename = remote_name(table)
                 if filename not in sizes:
                     print(f"missing on remote: {filename}")
                     continue
